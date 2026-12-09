@@ -1,0 +1,956 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Ruang Kerja</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e8f0ee; --panel:#ffffff; --panel2:#f2f7f5; --ink:#17302e; --muted:#5b7370;
+  --line:#cfded9; --teal:#0f766e; --teal-d:#0b5953; --orange:#f59e0b; --coral:#f0654a;
+  --navy:#1e3a5f; --chip:#e2efec; --shadow:0 14px 34px rgba(15,60,55,.14);
+  --wall:#bfe0d8; --wall2:#a8d2c7;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0d1a19;--panel:#152624;--panel2:#1a2e2b;--ink:#e7f2ef;--muted:#9db8b2;--line:#2a4540;--teal:#2dd4bf;--teal-d:#5eead4;--chip:#1e3833;--shadow:0 14px 34px rgba(0,0,0,.4);--wall:#1d3a36;--wall2:#17302c}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:40px}
+.wrap{max-width:1180px;margin:0 auto;padding:14px 14px 40px}
+.layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(320px,1fr);gap:16px;align-items:start}
+@media(max-width:880px){.layout{grid-template-columns:1fr}}
+
+/* ---------- scene ---------- */
+.scene-card{background:var(--panel);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:var(--shadow)}
+.scene-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:12px 16px}
+.scene-top h1{font-size:19px;margin:0;font-weight:800;letter-spacing:-.02em}
+.scene-top p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.pill{display:inline-flex;align-items:center;gap:7px;background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:700}
+.dot{width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.22);flex:0 0 auto}
+.dot.off{background:#f59e0b;box-shadow:0 0 0 4px rgba(245,158,11,.22)}
+.dot.err{background:#ef4444;box-shadow:0 0 0 4px rgba(239,68,68,.2)}
+.keybox{display:flex;gap:8px}
+.keybox input{flex:1;min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+.keybox .btn{flex:0 0 auto;align-self:stretch}
+.sync-line{font-size:12.5px;color:var(--muted);margin-top:11px;font-weight:600}
+svg.room{display:block;width:100%;height:auto}
+.seat{cursor:pointer}
+.seat:focus{outline:none}
+.seat:focus .seat-ring,.seat.selected .seat-ring{stroke:var(--orange);stroke-width:4;opacity:1}
+.seat-ring{opacity:0;transition:opacity .15s}
+.bob{animation:bob 3.2s ease-in-out infinite}
+.bob2{animation:bob 3.8s ease-in-out infinite reverse}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){.bob,.bob2{animation:none}}
+.speech{margin:0 16px 16px;background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:13px 15px;display:flex;gap:12px;align-items:flex-start}
+.speech .face{flex:0 0 auto;width:42px;height:42px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px}
+.speech b{display:block;font-size:14px}
+.speech p{margin:3px 0 0;font-size:14px;line-height:1.55;color:var(--muted)}
+.members{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 16px}
+.member{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 12px 6px 7px;font-size:13px;font-weight:700;min-height:40px}
+.member .ava{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:800}
+.member small{color:var(--muted);font-weight:600}
+.member[aria-pressed="true"]{border-color:var(--orange);box-shadow:0 0 0 2px rgba(245,158,11,.35)}
+
+/* ---------- panels ---------- */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:18px;margin-bottom:16px}
+.panel h2{margin:0 0 4px;font-size:16.5px;font-weight:800;letter-spacing:-.01em}
+.panel .sub{margin:0 0 14px;color:var(--muted);font-size:13px;line-height:1.55}
+label{display:block;font-size:12.5px;font-weight:700;margin:12px 0 6px}
+input[type=text],select,textarea{width:100%;border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:11px 12px;font-size:14.5px;min-height:44px}
+textarea{min-height:84px;resize:vertical;line-height:1.5}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--teal);outline-offset:1px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:480px){.row{grid-template-columns:1fr}}
+.swatches{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+.swatch{width:40px;height:40px;border-radius:50%;border:3px solid transparent;padding:0}
+.swatch[aria-pressed="true"]{border-color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:13px;padding:11px 16px;font-weight:800;font-size:14px;background:var(--teal);color:#fff;width:100%;margin-top:14px}
+.btn:hover{background:var(--teal-d)}
+@media(prefers-color-scheme:dark){.btn{color:#06231f}}
+.btn.ghost{background:var(--chip);color:var(--ink);border:1px solid var(--line)}
+.btn.small{width:auto;margin-top:0;padding:8px 13px;font-size:13px;min-height:38px}
+.btnrow{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.btnrow .btn{flex:1 1 140px;margin-top:0;width:auto}
+.note{font-size:12.5px;color:var(--muted);line-height:1.6;background:var(--panel2);border:1px dashed var(--line);border-radius:13px;padding:11px 13px;margin-top:13px}
+.toast{display:none;margin-top:12px;background:#dcfce7;color:#14532d;border-radius:12px;padding:10px 13px;font-size:13.5px;font-weight:700}
+@media(prefers-color-scheme:dark){.toast{background:#14351f;color:#bbf7d0}}
+.toast.show{display:block}
+
+/* ---------- board ---------- */
+.board-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.filters{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 4px}
+.filters button{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;min-height:38px}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.item{border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px;background:var(--panel2)}
+.item.done{opacity:.62}
+.item .meta{display:flex;flex-wrap:wrap;gap:7px;align-items:center;font-size:12px;color:var(--muted);font-weight:700}
+.tag{border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:800;color:#fff}
+.tag.bahan{background:#0f766e}.tag.tugas{background:#b45309}.tag.hasil{background:#1e3a5f}.tag.pesan{background:#7c3aed}
+.item h3{margin:8px 0 5px;font-size:15.5px}
+.item p{margin:0;font-size:14px;line-height:1.6;color:var(--muted);white-space:pre-wrap;word-break:break-word}
+.item .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.item .acts button{border:1px solid var(--line);background:var(--panel);border-radius:11px;padding:8px 13px;font-size:13px;font-weight:700;min-height:38px}
+.empty{border:1px dashed var(--line);border-radius:16px;padding:22px;text-align:center;color:var(--muted);font-size:14px;margin-top:12px;line-height:1.6}
+.steps{margin:0;padding-left:20px;font-size:13.5px;line-height:1.75;color:var(--muted)}
+.steps b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="layout">
+
+  <!-- ============ RUANGAN ============ -->
+  <section class="scene-card" aria-label="Ruangan kantor">
+    <div class="scene-top">
+      <div>
+        <h1>Ruangan kita</h1>
+        <p>Hub-nya tetap Moly — dia standby di dalam, kalian yang masuk. Live: yang diubah di satu browser langsung muncul di browser lain.</p>
+      </div>
+      <span class="pill"><span class="dot off" id="liveDot"></span><span id="presence">Menghubungkan ke ruangan live…</span></span>
+    </div>
+
+    <svg class="room" viewBox="0 0 800 520" role="img" aria-label="Ilustrasi ruangan kantor: meja Moly di tengah belakang, meja bos dan dua kursi tamu, papan tulis, jendela, tanaman, dan rak buku">
+      <!-- dinding & lantai -->
+      <rect x="0" y="0" width="800" height="330" fill="#bfe0d8"/>
+      <rect x="0" y="0" width="800" height="330" fill="url(#wallShade)"/>
+      <defs>
+        <linearGradient id="wallShade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffffff" stop-opacity=".35"/><stop offset="1" stop-color="#0f766e" stop-opacity=".12"/>
+        </linearGradient>
+        <linearGradient id="floorG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#c98d5a"/><stop offset="1" stop-color="#a96f3e"/>
+        </linearGradient>
+      </defs>
+      <polygon points="0,330 800,330 800,520 0,520" fill="url(#floorG)"/>
+      <g stroke="#8f5c2f" stroke-width="2" opacity=".5">
+        <line x1="90" y1="330" x2="20" y2="520"/><line x1="250" y1="330" x2="215" y2="520"/>
+        <line x1="410" y1="330" x2="410" y2="520"/><line x1="570" y1="330" x2="605" y2="520"/>
+        <line x1="720" y1="330" x2="790" y2="520"/>
+        <line x1="0" y1="385" x2="800" y2="385"/><line x1="0" y1="450" x2="800" y2="450"/>
+      </g>
+      <ellipse cx="400" cy="452" rx="300" ry="46" fill="#0f766e" opacity=".28"/>
+      <ellipse cx="400" cy="452" rx="248" ry="36" fill="#f59e0b" opacity=".22"/>
+
+      <!-- jendela -->
+      <g>
+        <rect x="42" y="44" width="168" height="168" rx="10" fill="#dff3fb" stroke="#7a5a38" stroke-width="8"/>
+        <circle cx="168" cy="86" r="20" fill="#fbbf24"/>
+        <g fill="#9fc7d8"><rect x="58" y="140" width="34" height="72"/><rect x="100" y="118" width="28" height="94"/><rect x="158" y="150" width="36" height="62"/></g>
+        <g fill="#ffffff" opacity=".85"><rect x="66" y="152" width="7" height="9"/><rect x="78" y="170" width="7" height="9"/><rect x="108" y="132" width="7" height="9"/><rect x="108" y="152" width="7" height="9"/><rect x="168" y="164" width="7" height="9"/></g>
+        <line x1="126" y1="44" x2="126" y2="212" stroke="#7a5a38" stroke-width="6"/>
+        <line x1="42" y1="128" x2="210" y2="128" stroke="#7a5a38" stroke-width="6"/>
+      </g>
+
+      <!-- papan tulis -->
+      <g>
+        <rect x="268" y="40" width="264" height="150" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="6"/>
+        <text x="400" y="72" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="17" font-weight="800" fill="#0f766e">PAPAN RUANGAN</text>
+        <text id="boardLine1" x="400" y="104" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="15" font-weight="700" fill="#334155">Selamat datang di ruangan</text>
+        <text id="boardLine2" x="400" y="130" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="13" fill="#64748b">Taruh bahan project di papan berbagi</text>
+        <g stroke="#f59e0b" stroke-width="4" stroke-linecap="round"><line x1="330" y1="156" x2="470" y2="156"/></g>
+        <rect x="470" y="192" width="34" height="8" rx="4" fill="#f0654a"/>
+      </g>
+
+      <!-- jam dinding -->
+      <g>
+        <circle cx="612" cy="84" r="34" fill="#ffffff" stroke="#1e3a5f" stroke-width="6"/>
+        <line x1="612" y1="84" x2="612" y2="62" stroke="#1e3a5f" stroke-width="5" stroke-linecap="round"/>
+        <line x1="612" y1="84" x2="628" y2="94" stroke="#f0654a" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="612" cy="84" r="4" fill="#1e3a5f"/>
+      </g>
+
+      <!-- rak buku -->
+      <g>
+        <rect x="676" y="52" width="92" height="190" rx="6" fill="#7a5a38"/>
+        <rect x="686" y="62" width="72" height="170" fill="#5f4429"/>
+        <g>
+          <rect x="690" y="78" width="12" height="42" fill="#f0654a"/><rect x="704" y="72" width="12" height="48" fill="#f59e0b"/>
+          <rect x="718" y="80" width="12" height="40" fill="#2dd4bf"/><rect x="732" y="74" width="12" height="46" fill="#60a5fa"/>
+          <rect x="686" y="120" width="72" height="7" fill="#7a5a38"/>
+          <rect x="692" y="140" width="12" height="40" fill="#a78bfa"/><rect x="706" y="134" width="12" height="46" fill="#34d399"/>
+          <rect x="720" y="142" width="12" height="38" fill="#fbbf24"/>
+          <rect x="686" y="180" width="72" height="7" fill="#7a5a38"/>
+          <rect x="694" y="198" width="44" height="26" rx="4" fill="#e2e8f0"/>
+          <rect x="700" y="205" width="32" height="5" fill="#94a3b8"/><rect x="700" y="214" width="24" height="5" fill="#94a3b8"/>
+        </g>
+      </g>
+
+      <!-- tanaman kiri -->
+      <g>
+        <path d="M70 330 q-26-58 4-92 q14 40 8 92z" fill="#16a34a"/>
+        <path d="M88 330 q4-66 40-92 q2 48-22 92z" fill="#22c55e"/>
+        <path d="M58 330 q-34-34-30-74 q30 22 40 74z" fill="#15803d"/>
+        <polygon points="48,330 112,330 102,382 58,382" fill="#c2410c"/>
+        <rect x="44" y="322" width="72" height="14" rx="5" fill="#9a3412"/>
+      </g>
+      <!-- lampu lantai kanan -->
+      <g>
+        <line x1="640" y1="250" x2="640" y2="380" stroke="#334155" stroke-width="6"/>
+        <polygon points="612,250 668,250 654,202 626,202" fill="#fbbf24"/>
+        <ellipse cx="640" cy="384" rx="26" ry="7" fill="#334155"/>
+      </g>
+
+      <!-- ===== MEJA MOLY (hub, tengah belakang) ===== -->
+      <g class="seat" id="seat-moly" tabindex="0" role="button" aria-label="Moly, hub ruangan">
+        <ellipse class="seat-ring" cx="400" cy="330" rx="118" ry="86" fill="none" stroke="#f59e0b" stroke-width="0"/>
+        <rect x="368" y="222" width="64" height="72" rx="18" fill="#0b5953"/>
+        <g class="bob">
+          <circle cx="400" cy="224" r="27" fill="#f2c49b"/>
+          <path d="M373 218 a27 27 0 0 1 54 0 l0-8 a27 20 0 0 0-54 0z" fill="#17302e"/>
+          <circle cx="390" cy="226" r="3.2" fill="#17302e"/><circle cx="410" cy="226" r="3.2" fill="#17302e"/>
+          <path d="M391 238 q9 7 18 0" stroke="#17302e" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M364 294 q6-42 36-42 q30 0 36 42z" fill="#0f766e"/>
+          <rect x="386" y="262" width="28" height="17" rx="4" fill="#f59e0b"/>
+          <text x="400" y="275" text-anchor="middle" font-size="11" font-weight="800" fill="#17302e" font-family="Plus Jakarta Sans,sans-serif">M</text>
+        </g>
+        <rect x="296" y="292" width="208" height="18" rx="6" fill="#8a5a33"/>
+        <rect x="310" y="310" width="14" height="52" fill="#6f4525"/><rect x="476" y="310" width="14" height="52" fill="#6f4525"/>
+        <rect x="430" y="244" width="70" height="50" rx="7" fill="#1e293b"/>
+        <rect x="436" y="250" width="58" height="38" rx="4" fill="#0f766e"/>
+        <g stroke="#a7f3d0" stroke-width="4" stroke-linecap="round"><line x1="444" y1="261" x2="472" y2="261"/><line x1="444" y1="272" x2="486" y2="272"/></g>
+        <rect x="458" y="294" width="14" height="7" fill="#1e293b"/>
+        <rect x="318" y="276" width="26" height="16" rx="3" fill="#ffffff" stroke="#cbd5e1"/>
+        <circle cx="352" cy="282" r="9" fill="#f0654a"/><rect x="358" y="278" width="8" height="8" rx="4" fill="none" stroke="#f0654a" stroke-width="3"/>
+        <g><rect x="352" y="372" width="96" height="26" rx="13" fill="#17302e"/>
+        <text x="400" y="389" text-anchor="middle" font-size="14" font-weight="800" fill="#ffffff" font-family="Plus Jakarta Sans,sans-serif">Moly · hub</text></g>
+      </g>
+
+      <!-- ===== MEJA BOS (kiri depan) ===== -->
+      <g class="seat" id="seat-bos" tabindex="0" role="button" aria-label="Meja bos">
+        <ellipse class="seat-ring" cx="185" cy="430" rx="104" ry="72" fill="none" stroke="#f59e0b" stroke-width="0"/>
+        <rect x="128" y="392" width="58" height="62" rx="16" fill="#1e3a5f"/>
+        <g class="bob2" id="avatar-bos"></g>
+        <rect x="86" y="424" width="198" height="17" rx="6" fill="#8a5a33"/>
+        <rect x="100" y="441" width="13" height="46" fill="#6f4525"/><rect x="257" y="441" width="13" height="46" fill="#6f4525"/>
+        <rect x="196" y="372" width="76" height="50" rx="7" fill="#1e293b"/>
+        <rect x="202" y="378" width="64" height="38" rx="4" fill="#f59e0b"/>
+        <g stroke="#fff7e0" stroke-width="4" stroke-linecap="round"><line x1="210" y1="389" x2="240" y2="389"/><line x1="210" y1="400" x2="256" y2="400"/></g>
+        <rect x="112" y="408" width="30" height="16" rx="3" fill="#ffffff" stroke="#cbd5e1"/>
+        <g><rect x="130" y="492" width="110" height="25" rx="12.5" fill="#1e3a5f"/>
+        <text id="label-bos" x="185" y="509" text-anchor="middle" font-size="13.5" font-weight="800" fill="#ffffff" font-family="Plus Jakarta Sans,sans-serif">Bos</text></g>
+      </g>
+
+      <!-- ===== KURSI TAMU 1 (kanan depan) ===== -->
+      <g class="seat" id="seat-tamu1" tabindex="0" role="button" aria-label="Kursi tamu satu">
+        <ellipse class="seat-ring" cx="615" cy="430" rx="104" ry="72" fill="none" stroke="#f59e0b" stroke-width="0"/>
+        <rect x="558" y="392" width="58" height="62" rx="16" fill="#7c3aed"/>
+        <g class="bob" id="avatar-tamu1"></g>
+        <rect x="516" y="424" width="198" height="17" rx="6" fill="#8a5a33"/>
+        <rect x="530" y="441" width="13" height="46" fill="#6f4525"/><rect x="687" y="441" width="13" height="46" fill="#6f4525"/>
+        <rect x="528" y="372" width="76" height="50" rx="7" fill="#1e293b"/>
+        <rect x="534" y="378" width="64" height="38" rx="4" fill="#7c3aed"/>
+        <g stroke="#ede9fe" stroke-width="4" stroke-linecap="round"><line x1="542" y1="389" x2="572" y2="389"/><line x1="542" y1="400" x2="588" y2="400"/></g>
+        <circle cx="660" cy="414" r="9" fill="#0f766e"/>
+        <g><rect x="553" y="492" width="124" height="25" rx="12.5" fill="#4c2a85"/>
+        <text id="label-tamu1" x="615" y="509" text-anchor="middle" font-size="13.5" font-weight="800" fill="#ffffff" font-family="Plus Jakarta Sans,sans-serif">Kursi kosong</text></g>
+      </g>
+
+      <!-- sofa kecil tengah depan -->
+      <g opacity=".95">
+        <rect x="338" y="448" width="124" height="40" rx="16" fill="#f0654a"/>
+        <rect x="326" y="462" width="26" height="34" rx="12" fill="#d94f36"/>
+        <rect x="448" y="462" width="26" height="34" rx="12" fill="#d94f36"/>
+        <rect x="356" y="456" width="40" height="24" rx="8" fill="#f59e0b"/>
+        <rect x="404" y="456" width="40" height="24" rx="8" fill="#2dd4bf"/>
+      </g>
+      <!-- anggota lain duduk di sofa -->
+      <g id="extraAvatars"></g>
+    </svg>
+
+    <div class="speech">
+      <div class="face" id="speechFace">M</div>
+      <div>
+        <b id="speechName">Moly — hub ruangan</b>
+        <p id="speechText">Gue standby di meja tengah, nggak ke mana-mana. Bos dan teman-teman yang masuk pakai kunci ruangan yang sama langsung terhubung live: duduk, taruh bahan project di papan berbagi, ambil yang kalian butuh — semua muncul di layar semua orang saat itu juga.</p>
+      </div>
+    </div>
+
+    <div class="members" id="members" aria-label="Siapa di ruangan"></div>
+  </section>
+
+  <!-- ============ PANEL KANAN ============ -->
+  <div>
+    <section class="panel" aria-label="Kunci ruangan live">
+      <h2>Ruangan live</h2>
+      <p class="sub">Semua yang membuka ruangan dengan kunci yang sama terhubung langsung: yang duduk, bahan, tugas, dan hasil muncul di layar semua orang saat itu juga. Pendatang baru langsung dapat isi ruangan terakhir.</p>
+      <label for="roomKey">Kunci ruangan ini</label>
+      <div class="keybox">
+        <input type="text" id="roomKey" readonly aria-label="Kunci ruangan ini">
+        <button class="btn ghost small" id="copyKeyBtn" type="button">Salin kunci</button>
+      </div>
+      <label for="joinKey">Masuk ruangan lain pakai kunci</label>
+      <div class="keybox">
+        <input type="text" id="joinKey" placeholder="Tempel kunci ruangan di sini" autocomplete="off">
+        <button class="btn ghost small" id="joinKeyBtn" type="button">Masuk</button>
+      </div>
+      <div class="btnrow">
+        <button class="btn ghost small" id="newKeyBtn" type="button">Buat ruangan baru</button>
+      </div>
+      <div class="sync-line" id="syncLine">Menghubungkan…</div>
+      <div class="toast" id="keyToast" role="status"></div>
+      <div class="note">Kunci ini kata sandi ruangannya — siapa pun yang pegang kunci bisa masuk dan lihat isinya, jadi kasih cuma ke orang ruangan. Biar teman langsung masuk ruangan yang sama, tambahkan <b>#kunci=KUNCI</b> di akhir link ruangan. Isi ruangan lewat broker publik (terenkripsi TLS di perjalanan), jadi jangan taruh kata sandi atau data rahasia di papan.</div>
+    </section>
+
+    <section class="panel" aria-label="Masuk ruangan">
+      <h2>Masuk &amp; duduk</h2>
+      <p class="sub">Siapa pun yang buka link ruangan ini masuk dari sini. Isi nama, pilih peran, langsung dapat kursi dan avatar.</p>
+      <label for="joinName">Nama kamu</label>
+      <input type="text" id="joinName" placeholder="Misal: Budi" maxlength="24" autocomplete="off">
+      <div class="row">
+        <div>
+          <label for="joinRole">Peran</label>
+          <select id="joinRole">
+            <option value="Karyawan">Karyawan</option>
+            <option value="Bos">Bos</option>
+            <option value="Tamu">Tamu</option>
+          </select>
+        </div>
+        <div>
+          <label>Warna avatar</label>
+          <div class="swatches" id="swatches"></div>
+        </div>
+      </div>
+      <button class="btn" id="joinBtn" type="button">Duduk di ruangan</button>
+      <div class="toast" id="joinToast" role="status"></div>
+    </section>
+
+    <section class="panel" aria-label="Kirim ke papan berbagi">
+      <h2>Taruh di papan berbagi</h2>
+      <p class="sub">Bahan project, tugas, hasil kerja, atau pesan — dari siapa pun, untuk siapa pun. Moly juga bisa ambil dari sini.</p>
+      <div class="row">
+        <div>
+          <label for="itemFrom">Dari</label>
+          <select id="itemFrom"></select>
+        </div>
+        <div>
+          <label for="itemTo">Untuk</label>
+          <select id="itemTo"></select>
+        </div>
+      </div>
+      <label for="itemKind">Jenis</label>
+      <select id="itemKind">
+        <option value="bahan">Bahan project</option>
+        <option value="tugas">Tugas</option>
+        <option value="hasil">Hasil kerja</option>
+        <option value="pesan">Pesan</option>
+      </select>
+      <label for="itemTitle">Judul</label>
+      <input type="text" id="itemTitle" placeholder="Misal: Naskah episode 12" maxlength="80">
+      <label for="itemBody">Isi / link bahan</label>
+      <textarea id="itemBody" placeholder="Tulis isi, catatan, atau tempel link bahannya di sini…"></textarea>
+      <button class="btn" id="addItemBtn" type="button">Taruh di papan</button>
+      <div class="toast" id="itemToast" role="status"></div>
+    </section>
+
+    <section class="panel" aria-label="Paket ruangan">
+      <h2>Cadangan: Paket Ruangan</h2>
+      <p class="sub">Cara utama sekarang live lewat kunci ruangan. Paket ini cadangan kalau koneksi live lagi nggak bisa: salin paketnya, kirim ke teman atau ke Moly, yang terima tempel di sini — isi ruangan langsung sama.</p>
+      <div class="btnrow">
+        <button class="btn" id="copyPacketBtn" type="button">Salin paket ruangan</button>
+        <button class="btn ghost" id="downloadPacketBtn" type="button">Unduh paket (.txt)</button>
+      </div>
+      <label for="packetIn">Tempel paket yang kamu terima</label>
+      <textarea id="packetIn" placeholder="Tempel paket ruangan di sini, lalu tekan Muat paket…"></textarea>
+      <button class="btn ghost" id="loadPacketBtn" type="button">Muat paket ke ruangan</button>
+      <div class="toast" id="packetToast" role="status"></div>
+      <div class="note">Paket memuat isi ruangan saat disalin. Memuat paket mengganti isi ruangan ini dan menyiarkannya live ke semua yang lagi terhubung dengan kunci yang sama.</div>
+    </section>
+  </div>
+</div>
+
+<!-- ============ PAPAN BERBAGI ============ -->
+<section class="panel" style="margin-top:16px" aria-label="Papan berbagi">
+  <div class="board-head">
+    <div>
+      <h2>Papan berbagi</h2>
+      <p class="sub" style="margin-bottom:0">Semua bahan, tugas, hasil, dan pesan yang ditaruh di ruangan.</p>
+    </div>
+    <span class="pill" id="boardCount">0 item</span>
+  </div>
+  <div class="filters" id="filters">
+    <button type="button" data-filter="semua" aria-pressed="true">Semua</button>
+    <button type="button" data-filter="bahan" aria-pressed="false">Bahan project</button>
+    <button type="button" data-filter="tugas" aria-pressed="false">Tugas</button>
+    <button type="button" data-filter="hasil" aria-pressed="false">Hasil kerja</button>
+    <button type="button" data-filter="pesan" aria-pressed="false">Pesan</button>
+  </div>
+  <div id="board"></div>
+</section>
+
+<section class="panel" aria-label="Cara pakai ruangan">
+  <h2>Cara ruangan ini dipakai</h2>
+  <ol class="steps">
+    <li><b>Bos kirim link ruangan + kunci ruangan</b> ke teman/karyawan (atau link yang sudah ditambah <b>#kunci=KUNCI</b>). Mereka buka, isi nama, duduk — avatarnya langsung muncul di layar semua orang.</li>
+    <li><b>Teman taruh bahan project</b> di papan berbagi (Dari: dia, Untuk: Moly) — detik itu juga muncul di ruangan bos dan Moly, tanpa salin-tempel.</li>
+    <li><b>Moly ambil bahannya</b> dari papan, kerjakan, lalu taruh hasilnya di papan (Dari: Moly, Untuk: teman) — langsung kelihatan juga.</li>
+    <li>Sebaliknya juga bisa: bos/Moly taruh tugas untuk karyawan, karyawan lihat dan kerjakan, balikin hasil dengan cara yang sama. Yang baru masuk belakangan langsung dapat isi ruangan terakhir.</li>
+  </ol>
+</section>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var COLORS=["#0f766e","#1e3a5f","#7c3aed","#f0654a","#b45309","#be185d","#15803d","#0369a1"];
+  var KIND={bahan:"Bahan project",tugas:"Tugas",hasil:"Hasil kerja",pesan:"Pesan"};
+  function defaultState(){
+    return {
+      members:[
+        {name:"Moly",role:"Hub",color:"#0f766e",seat:"moly",ts:0},
+        {name:"Bos",role:"Bos",color:"#1e3a5f",seat:"bos",ts:0,placeholder:true}
+      ],
+      items:[{
+        id:"sambutan",kind:"pesan",from:"Moly",to:"Semua",title:"Selamat datang di ruangan",
+        body:"Gue standby di meja tengah. Duduk dulu lewat panel \"Masuk & duduk\", terus taruh bahan project, tugas, atau hasil kerja di papan berbagi — semuanya langsung muncul live di layar semua yang pegang kunci ruangan ini.",
+        done:false,ts:0
+      }],
+      deleted:[], rev:0, nextId:2
+    };
+  }
+  var state=defaultState();
+  state.filter="semua"; state.selected="Moly"; state.joinColor=COLORS[3];
+  function $(id){return document.getElementById(id);}
+  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function initials(n){var p=n.trim().split(/\s+/);return ((p[0]||"?")[0]+(p[1]?p[1][0]:"")).toUpperCase();}
+  function toast(id,msg){var t=$(id);t.textContent=msg;t.classList.add("show");setTimeout(function(){t.classList.remove("show");},4200);}
+
+  /* ---------- avatar di kursi ---------- */
+  function avatarSVG(cx,cy,color,name){
+    return '<circle cx="'+cx+'" cy="'+cy+'" r="25" fill="#f2c49b"/>'
+      +'<path d="M'+(cx-25)+' '+(cy-6)+' a25 25 0 0 1 50 0 l0-7 a25 19 0 0 0-50 0z" fill="#2b2118"/>'
+      +'<circle cx="'+(cx-9)+'" cy="'+(cy+2)+'" r="3" fill="#17302e"/><circle cx="'+(cx+9)+'" cy="'+(cy+2)+'" r="3" fill="#17302e"/>'
+      +'<path d="M'+(cx-8)+' '+(cy+13)+' q8 6 16 0" stroke="#17302e" stroke-width="3" fill="none" stroke-linecap="round"/>'
+      +'<path d="M'+(cx-31)+' '+(cy+52)+' q6-28 31-28 q25 0 31 28z" fill="'+color+'"/>'
+      +'<text x="'+cx+'" y="'+(cy+46)+'" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff" font-family="Plus Jakarta Sans,sans-serif">'+esc(initials(name))+'</text>';
+  }
+  function memberAtSeat(seat){for(var i=0;i<state.members.length;i++)if(state.members[i].seat===seat)return state.members[i];return null;}
+  function renderSeats(){
+    var bos=memberAtSeat("bos"), t1=memberAtSeat("tamu1");
+    $("avatar-bos").innerHTML=bos?avatarSVG(157,378,bos.color,bos.name):"";
+    $("label-bos").textContent=bos?bos.name:"Kursi kosong";
+    $("avatar-tamu1").innerHTML=t1?avatarSVG(587,378,t1.color,t1.name):"";
+    $("label-tamu1").textContent=t1?t1.name:"Kursi kosong";
+    ["moly","bos","tamu1"].forEach(function(seat){
+      var m=memberAtSeat(seat), el=$("seat-"+seat);
+      el.classList.toggle("selected",!!m&&m.name===state.selected);
+    });
+    var extra=state.members.filter(function(m){return !m.seat;});
+    var shown=extra.slice(0,6);
+    $("extraAvatars").innerHTML=shown.map(function(m,i){
+      var cx=368+i*26;
+      return '<circle cx="'+cx+'" cy="468" r="14" fill="'+esc(m.color)+'" stroke="#ffffff" stroke-width="3"/>'
+        +'<text x="'+cx+'" y="472" text-anchor="middle" font-size="9.5" font-weight="800" fill="#ffffff" font-family="Plus Jakarta Sans,sans-serif">'+esc(initials(m.name))+'</text>'
+        +'<title>'+esc(m.name)+'</title>';
+    }).join("")+(extra.length>6?'<circle cx="524" cy="468" r="14" fill="#334155" stroke="#ffffff" stroke-width="3"/><text x="524" y="472" text-anchor="middle" font-size="9.5" font-weight="800" fill="#ffffff" font-family="Plus Jakarta Sans,sans-serif">+'+(extra.length-6)+'</text>':"");
+  }
+  function renderMembers(){
+    $("members").innerHTML=state.members.map(function(m){
+      return '<button type="button" class="member" data-name="'+esc(m.name)+'" aria-pressed="'+(m.name===state.selected)+'">'
+        +'<span class="ava" style="background:'+esc(m.color)+'">'+esc(initials(m.name))+'</span>'
+        +esc(m.name)+' <small>'+esc(m.role)+'</small></button>';
+    }).join("");
+    var opts=state.members.map(function(m){return '<option value="'+esc(m.name)+'">'+esc(m.name)+' ('+esc(m.role)+')</option>';}).join("");
+    var from=$("itemFrom").value, to=$("itemTo").value;
+    $("itemFrom").innerHTML=opts;
+    $("itemTo").innerHTML='<option value="Semua">Semua di ruangan</option>'+opts;
+    if(from)$("itemFrom").value=from;
+    if(to)$("itemTo").value=to;
+    Array.prototype.forEach.call($("members").children,function(b){
+      b.addEventListener("click",function(){selectMember(b.getAttribute("data-name"));});
+    });
+  }
+  function selectMember(name){
+    var m=null;state.members.forEach(function(x){if(x.name===name)m=x;});
+    if(!m)return;
+    state.selected=name;
+    $("speechFace").textContent=initials(name);
+    $("speechFace").style.background=m.color;
+    $("speechName").textContent=name+" — "+m.role;
+    var mine=state.items.filter(function(i){return i.to===name||i.to==="Semua";}).length;
+    var fromMe=state.items.filter(function(i){return i.from===name;}).length;
+    if(name==="Moly"){
+      $("speechText").textContent="Gue standby di meja tengah, nggak ke mana-mana. Taruh bahan atau tugas buat gue di papan berbagi — langsung muncul live di sini, gue ambil, kerjakan, dan balikin hasilnya ke papan yang sama.";
+    }else{
+      $("speechText").textContent="Di papan berbagi ada "+mine+" item buat "+name+" (termasuk untuk semua), dan "+fromMe+" item dari "+name+". Form \"Taruh di papan berbagi\" sudah gue set Dari: "+name+" — tinggal isi judul dan isinya.";
+      $("itemFrom").value=name;
+    }
+    renderSeats();renderMembers();
+  }
+
+  /* ---------- papan berbagi ---------- */
+  function renderBoard(){
+    var list=state.items.filter(function(i){return state.filter==="semua"||i.kind===state.filter;});
+    $("boardCount").textContent=state.items.length+" item di papan";
+    if(!list.length){
+      $("board").innerHTML='<div class="empty">Papan masih kosong untuk saringan ini.<br>Taruh bahan pertama lewat panel “Taruh di papan berbagi”.</div>';
+    }else{
+      $("board").innerHTML=list.slice().reverse().map(function(i){
+        return '<article class="item'+(i.done?" done":"")+'">'
+          +'<div class="meta"><span class="tag '+i.kind+'">'+KIND[i.kind]+'</span>'
+          +'<span>'+esc(i.from)+' → '+esc(i.to)+'</span>'+(i.done?'<span>· selesai</span>':"")+'</div>'
+          +'<h3>'+esc(i.title)+'</h3><p>'+esc(i.body)+'</p>'
+          +'<div class="acts">'
+          +'<button type="button" data-act="copy" data-id="'+esc(i.id)+'">Salin isi</button>'
+          +'<button type="button" data-act="done" data-id="'+esc(i.id)+'">'+(i.done?"Buka lagi":"Tandai selesai")+'</button>'
+          +'<button type="button" data-act="del" data-id="'+esc(i.id)+'">Hapus</button>'
+          +'</div></article>';
+      }).join("");
+    }
+    var latest=state.items[state.items.length-1];
+    if(latest){
+      $("boardLine1").textContent=latest.title.length>34?latest.title.slice(0,34)+"…":latest.title;
+      $("boardLine2").textContent=KIND[latest.kind]+" · "+latest.from+" → "+latest.to;
+    }
+    Array.prototype.forEach.call($("board").querySelectorAll("button[data-act]"),function(b){
+      b.addEventListener("click",function(){
+        var id=b.getAttribute("data-id"), act=b.getAttribute("data-act");
+        var item=null;state.items.forEach(function(x){if(String(x.id)===id)item=x;});
+        if(!item)return;
+        if(act==="copy"){
+          copyText(item.title+"\n("+KIND[item.kind]+" · "+item.from+" → "+item.to+")\n\n"+item.body,function(){b.textContent="Tersalin";setTimeout(function(){b.textContent="Salin isi";},2000);});
+        }else if(act==="done"){item.done=!item.done;item.ts=Date.now();renderBoard();commit();}
+        else if(act==="del"){
+          state.items=state.items.filter(function(x){return String(x.id)!==id;});
+          if(state.deleted.indexOf(id)<0)state.deleted.push(id);
+          renderBoard();commit();
+        }
+      });
+    });
+  }
+  function copyText(text,ok){
+    function fallback(){
+      var ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+      document.body.appendChild(ta);ta.select();
+      try{document.execCommand("copy");ok&&ok();}catch(e){}
+      document.body.removeChild(ta);
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ok&&ok();},fallback);
+    }else fallback();
+  }
+
+  /* ---------- masuk ruangan ---------- */
+  var sw=$("swatches");
+  sw.innerHTML=COLORS.map(function(c){
+    return '<button type="button" class="swatch" data-color="'+c+'" style="background:'+c+'" aria-label="Warna avatar '+c+'" aria-pressed="'+(c===state.joinColor)+'"></button>';
+  }).join("");
+  Array.prototype.forEach.call(sw.children,function(b){
+    b.addEventListener("click",function(){
+      state.joinColor=b.getAttribute("data-color");
+      Array.prototype.forEach.call(sw.children,function(x){x.setAttribute("aria-pressed",x===b?"true":"false");});
+    });
+  });
+  $("joinBtn").addEventListener("click",function(){
+    var name=$("joinName").value.trim(), role=$("joinRole").value;
+    if(!name){toast("joinToast","Isi nama dulu ya, biar avatarnya ada namanya.");$("joinName").focus();return;}
+    var existing=null;state.members.forEach(function(m){if(m.name.toLowerCase()===name.toLowerCase())existing=m;});
+    if(existing){
+      existing.role=role==="Bos"?"Bos":role;existing.color=state.joinColor;
+      existing.ts=Date.now();existing.placeholder=false;
+      if(role==="Bos"&&!memberAtSeat("bos"))existing.seat="bos";
+      toast("joinToast",name+" sudah di ruangan — avatarnya gue perbarui, langsung kelihatan live.");
+    }else{
+      var seat=null;
+      if(role==="Bos"&&!memberAtSeat("bos"))seat="bos";
+      else if(role==="Bos"){var b=memberAtSeat("bos");if(b&&b.placeholder){b.name=name;b.color=state.joinColor;b.ts=Date.now();b.placeholder=false;seat="bos";state.items.forEach(function(i){if(i.from==="Bos")i.from=name;if(i.to==="Bos")i.to=name;});}}
+      if(!seat&&!memberAtSeat("tamu1"))seat="tamu1";
+      if(seat!=="bos"||!memberAtSeat("bos")||memberAtSeat("bos").name!==name){
+        state.members.push({name:name,role:role,color:state.joinColor,seat:seat,ts:Date.now()});
+      }
+      toast("joinToast",seat?"Selamat datang, "+name+"! Kamu langsung kelihatan live di ruangan.":name+" masuk ruangan dan langsung kelihatan live di sofa + daftar anggota.");
+    }
+    $("joinName").value="";
+    myName=name;
+    renderSeats();renderMembers();renderBoard();selectMember(name);
+    publishPresence();commit();
+  });
+
+  /* ---------- tambah item ---------- */
+  $("addItemBtn").addEventListener("click",function(){
+    var title=$("itemTitle").value.trim(), body=$("itemBody").value.trim();
+    if(!title){toast("itemToast","Judulnya isi dulu ya.");$("itemTitle").focus();return;}
+    if(!body){toast("itemToast","Isi atau link bahannya belum ada.");$("itemBody").focus();return;}
+    state.items.push({id:clientId+"-"+(state.nextId++),kind:$("itemKind").value,from:$("itemFrom").value,to:$("itemTo").value,title:title,body:body,done:false,ts:Date.now()});
+    $("itemTitle").value="";$("itemBody").value="";
+    renderBoard();commit();
+    toast("itemToast","Sudah ditaruh di papan — yang lagi buka ruangan ini langsung lihat.");
+    document.querySelector('[aria-label="Papan berbagi"]').scrollIntoView({behavior:"smooth",block:"start"});
+  });
+  Array.prototype.forEach.call($("filters").children,function(b){
+    b.addEventListener("click",function(){
+      state.filter=b.getAttribute("data-filter");
+      Array.prototype.forEach.call($("filters").children,function(x){x.setAttribute("aria-pressed",x===b?"true":"false");});
+      renderBoard();
+    });
+  });
+
+  /* ---------- paket ruangan ---------- */
+  function packetText(){
+    return "RUANG-KERJA-PAKET v2\n"+JSON.stringify({members:state.members,items:state.items,deleted:state.deleted,nextId:state.nextId,rev:state.rev});
+  }
+  $("copyPacketBtn").addEventListener("click",function(){
+    copyText(packetText(),function(){toast("packetToast","Paket ruangan tersalin. Kirim ke teman atau ke Moly lewat chat.");});
+  });
+  $("downloadPacketBtn").addEventListener("click",function(){
+    var blob=new Blob([packetText()],{type:"text/plain;charset=utf-8"});
+    var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="paket-ruang-kerja.txt";
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+    toast("packetToast","Paket ruangan diunduh sebagai paket-ruang-kerja.txt.");
+  });
+  $("loadPacketBtn").addEventListener("click",function(){
+    var raw=$("packetIn").value.trim();
+    var json=raw.replace(/^RUANG-KERJA-PAKET v[12]\s*/,"");
+    try{
+      var data=JSON.parse(json);
+      if(!data||!Array.isArray(data.members)||!Array.isArray(data.items))throw new Error("bentuk");
+      applySnapshot(data,true);
+      $("packetIn").value="";
+      renderSeats();renderMembers();renderBoard();selectMember("Moly");
+      commit("replace");
+      toast("packetToast","Paket dimuat — isi ruangan sama dengan pengirimnya dan disiarkan live.");
+    }catch(e){
+      toast("packetToast","Paketnya nggak kebaca. Pastikan yang ditempel paket ruangan utuh, dari baris RUANG-KERJA-PAKET sampai akhir.");
+    }
+  });
+
+  /* ---------- klik kursi ---------- */
+  ["moly","bos","tamu1"].forEach(function(seat){
+    var el=$("seat-"+seat);
+    function pick(){
+      var m=memberAtSeat(seat);
+      if(m)selectMember(m.name);
+      else{
+        $("speechName").textContent="Kursi kosong";
+        $("speechText").textContent="Kursi ini nunggu yang masuk. Isi nama di panel \"Masuk & duduk\" — avatarnya langsung duduk di sini.";
+        $("joinName").focus();
+      }
+    }
+    el.addEventListener("click",pick);
+    el.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();pick();}});
+  });
+
+  /* ---------- live sync: MQTT over wss ke broker publik ----------
+     Topik ruangan diturunkan dari kunci acak di link (#kunci=...).
+     State ruangan disiarkan sebagai snapshot retained: yang lagi buka
+     langsung terima, pendatang baru langsung dapat state terakhir. */
+  var BROKERS=[
+    "wss://broker.emqx.io:8084/mqtt",
+    "wss://broker.hivemq.com:8884/mqtt",
+    "wss://test.mosquitto.org:8081/mqtt",
+    "wss://mqtt.eclipseprojects.io:443/mqtt"
+  ];
+  function randomKey(){
+    var bytes=new Uint8Array(18),i;
+    if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(bytes);
+    else for(i=0;i<bytes.length;i++)bytes[i]=Math.floor(Math.random()*256);
+    var bin="";for(i=0;i<bytes.length;i++)bin+=String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  }
+  function keyFromUrl(){
+    var m=(location.hash||"").match(/kunci=([A-Za-z0-9_-]{8,64})/)
+      ||(location.search||"").match(/[?&](?:kunci|room|key)=([A-Za-z0-9_-]{8,64})/);
+    return m?m[1]:null;
+  }
+  var roomKey=keyFromUrl()||randomKey();
+  var clientId="rk-"+randomKey().slice(0,12).toLowerCase();
+  var myName="Pengunjung";
+  var ws=null,connected=false,brokerIdx=0,attempts=0,packetSeq=10,lastSnapshotPid=0;
+  var dirty=false,pendingMode=null,initialSyncDone=false,gotSnapshot=false;
+  var publishTimer=null,reconnectTimer=null,pingTimer=null,connectTimer=null,syncTimer=null;
+  var presenceMap={};
+  function stateTopic(){return "ruang-kerja/v1/"+roomKey+"/state";}
+  function presenceTopic(){return "ruang-kerja/v1/"+roomKey+"/presence/"+clientId;}
+  function presenceSub(){return "ruang-kerja/v1/"+roomKey+"/presence/+";}
+  function setHash(){try{history.replaceState(null,"","#kunci="+roomKey);}catch(e){}}
+  function nowTime(){var d=new Date();function p(n){return (n<10?"0":"")+n;}return p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds());}
+  function onlineCount(){
+    var now=Date.now(),n=0;
+    Object.keys(presenceMap).forEach(function(k){if(now-presenceMap[k].at<35000)n++;});
+    return Math.max(n,connected?1:0);
+  }
+  function setStatus(mode,syncText){
+    var dot=$("liveDot");
+    if(mode==="live"){
+      dot.className="dot";
+      $("presence").textContent="Live · "+onlineCount()+" browser online";
+      if(syncText)$("syncLine").textContent=syncText;
+    }else if(mode==="connecting"){
+      dot.className="dot off";
+      $("presence").textContent="Menghubungkan ke ruangan live…";
+      $("syncLine").textContent="Menghubungkan ke broker publik…";
+    }else{
+      dot.className="dot err";
+      $("presence").textContent="Koneksi live belum tersambung — mencoba lagi…";
+      $("syncLine").textContent="Belum terhubung. Perubahan tetap bisa dibuat dan akan disiarkan begitu tersambung; Paket Ruangan juga bisa jadi cadangan.";
+    }
+  }
+
+  /* --- MQTT 3.1.1 minimal --- */
+  function encLen(n){var o=[];do{var b=n%128;n=Math.floor(n/128);if(n>0)b|=128;o.push(b);}while(n>0);return o;}
+  function encStr(s){
+    var bytes=new TextEncoder().encode(s),o=[bytes.length>>8,bytes.length&255];
+    for(var i=0;i<bytes.length;i++)o.push(bytes[i]);
+    return o;
+  }
+  function mqttPacket(type,flags,body){return new Uint8Array([(type<<4)|flags].concat(encLen(body.length),body));}
+  function sendRaw(bytes){
+    if(ws&&ws.readyState===1){try{ws.send(bytes);return true;}catch(e){}}
+    return false;
+  }
+  function publishMqtt(topic,payload,retain){
+    var pid=packetSeq++&0xffff;if(pid===0)pid=packetSeq++&0xffff;
+    var body=encStr(topic).concat([pid>>8,pid&255]);
+    var bytes=new TextEncoder().encode(payload);
+    for(var i=0;i<bytes.length;i++)body.push(bytes[i]);
+    sendRaw(mqttPacket(3,2|(retain?1:0),body));
+    return pid;
+  }
+  function publishPresence(){
+    if(connected)publishMqtt(presenceTopic(),JSON.stringify({name:myName,ts:Date.now()}),true);
+  }
+
+  /* --- snapshot: bersihkan, terapkan, gabung --- */
+  function cleanMember(m){
+    return{name:String(m.name).slice(0,40),role:String(m.role||"Tamu").slice(0,24),
+      color:/^#[0-9a-f]{6}$/i.test(m.color)?m.color:"#0f766e",
+      seat:["moly","bos","tamu1"].indexOf(m.seat)>=0?m.seat:null,
+      ts:+m.ts||0,placeholder:!!m.placeholder};
+  }
+  function cleanItem(i,idx){
+    return{id:String(i.id==null?("item-"+idx):i.id).replace(/[^A-Za-z0-9_-]/g,"-").slice(0,80),kind:KIND[i.kind]?i.kind:"pesan",
+      from:String(i.from||"?").slice(0,40),to:String(i.to||"Semua").slice(0,40),
+      title:String(i.title).slice(0,120),body:String(i.body||"").slice(0,8000),
+      done:!!i.done,ts:+i.ts||0};
+  }
+  function fixSeats(){
+    if(!memberAtSeat("moly"))state.members.unshift({name:"Moly",role:"Hub",color:"#0f766e",seat:"moly",ts:0});
+    var bosTaken=state.members.some(function(m){return m.seat==="bos"&&!m.placeholder;});
+    if(bosTaken)state.members=state.members.filter(function(m){return !m.placeholder;});
+    var seen={};
+    state.members.forEach(function(m){if(m.seat){if(seen[m.seat])m.seat=null;else seen[m.seat]=true;}});
+    var rank={moly:0,bos:1,tamu1:2};
+    state.members.sort(function(a,b){
+      var ra=a.seat?rank[a.seat]:3,rb=b.seat?rank[b.seat]:3;
+      return ra-rb||(a.ts||0)-(b.ts||0);
+    });
+  }
+  function applySnapshot(data,replace){
+    var members=(data.members||[]).filter(function(m){return m&&m.name;}).map(cleanMember);
+    var items=(data.items||[]).filter(function(i){return i&&i.title;}).map(cleanItem);
+    var deleted=(data.deleted||[]).map(function(x){return String(x);});
+    if(replace){
+      state.members=members;
+      state.deleted=deleted;
+      state.items=items.filter(function(i){return deleted.indexOf(i.id)<0;});
+    }else{
+      var byName={};
+      state.members.concat(members).forEach(function(m){
+        var k=m.name.toLowerCase();
+        if(!byName[k]||(m.ts||0)>=(byName[k].ts||0))byName[k]=m;
+      });
+      state.members=Object.keys(byName).map(function(k){return byName[k];});
+      deleted.forEach(function(id){if(state.deleted.indexOf(id)<0)state.deleted.push(id);});
+      var byId={};
+      state.items.concat(items).forEach(function(i){
+        if(!byId[i.id]||(i.ts||0)>=(byId[i.id].ts||0))byId[i.id]=i;
+      });
+      state.items=Object.keys(byId).map(function(k){return byId[k];})
+        .filter(function(i){return state.deleted.indexOf(i.id)<0;});
+    }
+    state.items.sort(function(a,b){return (a.ts||0)-(b.ts||0)||String(a.id).localeCompare(String(b.id));});
+    state.nextId=Math.max(state.nextId,+data.nextId||0,state.items.length+1);
+    if(+data.rev>state.rev)state.rev=+data.rev;
+    fixSeats();
+    if(!state.members.some(function(m){return m.name===state.selected;}))state.selected="Moly";
+  }
+  function handleSnapshot(payload){
+    var data;
+    try{data=JSON.parse(payload);}catch(e){return;}
+    if(!data||data.app!=="ruang-kerja"||data.origin===clientId)return;
+    gotSnapshot=true;
+    if(data.mode==="replace"&&+data.rev<=state.rev&&initialSyncDone)return;
+    var replace=data.mode==="replace"||(!initialSyncDone&&!dirty);
+    applySnapshot(data,replace);
+    renderSeats();renderMembers();renderBoard();
+    setStatus("live","Terhubung live · update masuk "+nowTime());
+    if(dirty){
+      if(publishTimer)clearTimeout(publishTimer);
+      publishTimer=setTimeout(publishSnapshot,180);
+    }
+  }
+  function commit(mode){
+    state.rev=Math.max(Date.now(),state.rev+1);
+    dirty=true;
+    if(mode)pendingMode=mode;
+    if(publishTimer)clearTimeout(publishTimer);
+    publishTimer=setTimeout(publishSnapshot,180);
+  }
+  function publishSnapshot(){
+    if(!connected)return;
+    var payload=JSON.stringify({app:"ruang-kerja",v:1,mode:pendingMode||"merge",
+      rev:state.rev,origin:clientId,members:state.members,items:state.items,
+      deleted:state.deleted,nextId:state.nextId});
+    pendingMode=null;
+    lastSnapshotPid=publishMqtt(stateTopic(),payload,true);
+  }
+
+  /* --- koneksi --- */
+  function scheduleReconnect(){
+    if(reconnectTimer)return;
+    attempts++;
+    if(attempts>1)brokerIdx++;
+    setStatus("offline");
+    var delay=[2000,4000,8000,15000][Math.min(attempts-1,3)];
+    reconnectTimer=setTimeout(function(){reconnectTimer=null;connect();},delay);
+  }
+  function connect(){
+    if(ws&&(ws.readyState===0||ws.readyState===1))return;
+    setStatus(attempts?"offline":"connecting");
+    initialSyncDone=false;gotSnapshot=false;
+    var sock;
+    try{sock=new WebSocket(BROKERS[brokerIdx%BROKERS.length],"mqtt");}
+    catch(e){scheduleReconnect();return;}
+    ws=sock;sock.binaryType="arraybuffer";
+    var buf=new Uint8Array(0);
+    if(connectTimer)clearTimeout(connectTimer);
+    connectTimer=setTimeout(function(){try{sock.close();}catch(e){}},25000);
+    sock.onopen=function(){
+      var flags=0x02|0x04|0x08|0x20; /* clean session + will retained (presence kosong) */
+      var body=encStr("MQTT").concat([4,flags,0,60],encStr(clientId),encStr(presenceTopic()),[0,0]);
+      sendRaw(mqttPacket(1,0,body));
+    };
+    sock.onmessage=function(ev){
+      var chunk=new Uint8Array(ev.data);
+      var merged=new Uint8Array(buf.length+chunk.length);
+      merged.set(buf);merged.set(chunk,buf.length);buf=merged;
+      var i=0;
+      while(i<buf.length){
+        var b0=buf[i],len=0,mult=1,j=i+1,ok=true;
+        while(j<buf.length){
+          var b=buf[j++];len+=(b&127)*mult;mult*=128;
+          if(!(b&128))break;
+          if(j-i>5){ok=false;break;}
+        }
+        if(!ok||j+len>buf.length)break;
+        var type=b0>>4,flags=b0&15,body=buf.slice(j,j+len);
+        i=j+len;
+        if(type===2){ /* CONNACK */
+          if(body[1]!==0){try{sock.close();}catch(e){}return;}
+          var sub=[0,1].concat(encStr(stateTopic()),[1],encStr(presenceSub()),[1]);
+          sendRaw(mqttPacket(8,2,sub));
+        }else if(type===9){ /* SUBACK: live */
+          connected=true;attempts=0;
+          if(connectTimer)clearTimeout(connectTimer);
+          publishPresence();
+          setStatus("live","Terhubung live · sinkron "+nowTime());
+          if(syncTimer)clearTimeout(syncTimer);
+          syncTimer=setTimeout(function(){
+            initialSyncDone=true;
+            if(dirty||!gotSnapshot)publishSnapshot();
+          },1600);
+          if(pingTimer)clearInterval(pingTimer);
+          pingTimer=setInterval(function(){
+            sendRaw(mqttPacket(12,0,[]));
+            publishPresence();
+            if(connected)setStatus("live");
+          },12000);
+        }else if(type===3){ /* PUBLISH masuk */
+          var tl=(body[0]<<8)|body[1],qos=(flags>>1)&3,off=2+tl;
+          var topic=new TextDecoder().decode(body.slice(2,2+tl));
+          if(qos>0){
+            var pid=(body[off]<<8)|body[off+1];off+=2;
+            if(qos===1)sendRaw(mqttPacket(4,0,[pid>>8,pid&255]));
+          }
+          var payload=new TextDecoder().decode(body.slice(off));
+          if(topic===stateTopic()){
+            handleSnapshot(payload);
+          }else if(topic.indexOf("/presence/")>=0){
+            if(payload){
+              var pdata=null;
+              try{pdata=JSON.parse(payload);}catch(e){}
+              if(pdata&&pdata.ts&&Date.now()-pdata.ts>45000)delete presenceMap[topic];
+              else presenceMap[topic]={at:Date.now()};
+            }else delete presenceMap[topic];
+            if(connected)setStatus("live");
+          }
+        }else if(type===4){ /* PUBACK */
+          var ackPid=(body[0]<<8)|body[1];
+          if(ackPid===lastSnapshotPid){
+            dirty=false;
+            setStatus("live","Terhubung live · perubahan disiarkan "+nowTime());
+          }
+        }
+      }
+      buf=buf.slice(i);
+    };
+    sock.onclose=function(){
+      if(ws!==sock)return;
+      ws=null;connected=false;presenceMap={};
+      if(pingTimer)clearInterval(pingTimer);
+      if(connectTimer)clearTimeout(connectTimer);
+      scheduleReconnect();
+    };
+    sock.onerror=function(){try{sock.close();}catch(e){}};
+  }
+  function switchRoom(key){
+    if(connected){
+      publishMqtt(presenceTopic(),"",true);
+      sendRaw(mqttPacket(14,0,[]));
+    }
+    if(ws){var s=ws;ws=null;try{s.close();}catch(e){}}
+    [publishTimer,reconnectTimer,connectTimer,syncTimer].forEach(function(t){if(t)clearTimeout(t);});
+    if(pingTimer)clearInterval(pingTimer);
+    publishTimer=reconnectTimer=connectTimer=syncTimer=null;
+    roomKey=key;setHash();$("roomKey").value=key;
+    var keepFilter=state.filter,keepColor=state.joinColor;
+    state=defaultState();state.filter=keepFilter;state.selected="Moly";state.joinColor=keepColor;
+    dirty=false;pendingMode=null;initialSyncDone=false;gotSnapshot=false;
+    presenceMap={};attempts=0;brokerIdx=0;connected=false;
+    renderSeats();renderMembers();renderBoard();selectMember("Moly");
+    connect();
+  }
+
+  /* --- UI kunci ruangan --- */
+  $("roomKey").value=roomKey;setHash();
+  $("copyKeyBtn").addEventListener("click",function(){
+    copyText(roomKey,function(){toast("keyToast","Kunci ruangan tersalin. Kasih ke teman yang mau masuk ruangan ini.");});
+  });
+  $("joinKeyBtn").addEventListener("click",function(){
+    var raw=$("joinKey").value.trim();
+    var m=raw.match(/kunci=([A-Za-z0-9_-]{8,64})/);
+    var key=m?m[1]:raw;
+    if(!/^[A-Za-z0-9_-]{8,64}$/.test(key)){
+      toast("keyToast","Kuncinya nggak kebaca. Tempel kunci ruangan utuh, atau link yang ada #kunci=-nya.");
+      return;
+    }
+    if(key===roomKey){toast("keyToast","Kamu sudah di ruangan dengan kunci itu.");return;}
+    $("joinKey").value="";
+    switchRoom(key);
+    toast("keyToast","Masuk ruangan dengan kunci itu — isi terakhirnya langsung dimuat.");
+  });
+  $("newKeyBtn").addEventListener("click",function(){
+    switchRoom(randomKey());
+    toast("keyToast","Ruangan baru dibuat. Salin kuncinya dan kasih ke yang mau diajak masuk.");
+  });
+  window.addEventListener("beforeunload",function(){
+    if(connected){
+      publishMqtt(presenceTopic(),"",true);
+      sendRaw(mqttPacket(14,0,[]));
+    }
+  });
+
+  renderSeats();renderMembers();renderBoard();
+  connect();
+})();
+</script>
+</body>
+</html>
